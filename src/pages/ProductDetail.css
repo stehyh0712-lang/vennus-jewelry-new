@@ -269,3 +269,34 @@
   .detail { grid-template-columns: 1fr; }
   .detail-page { padding-top: 7rem; }
 }
+
+@media (max-width: 560px) {
+  .detail-page { padding-top: 6.25rem; }
+  .detail-breadcrumb { font-size: 0.66rem; line-height: 1.6; margin-bottom: 2rem; }
+  .detail-breadcrumb__current { overflow-wrap: anywhere; }
+  .detail__main-image { aspect-ratio: 1 / 1; }
+  .detail__tag { top: 0.7rem; left: 0.7rem; font-size: 0.54rem; }
+  .detail__thumb { width: 4rem; min-height: 4rem; }
+  .detail__title { font-size: 1.85rem; line-height: 1.18; overflow-wrap: anywhere; }
+  .detail__price { font-size: 1rem; margin-bottom: 1.5rem; }
+  .detail__description { font-size: 1.12rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .detail__features { margin-bottom: 2rem; }
+  .detail__features li { padding-block: 0.85rem; font-size: 0.88rem; }
+  .detail__action-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    width: 100%;
+  }
+  .detail__action-row .btn,
+  .btn--ghost-detail {
+    width: 100%;
+    min-height: 3rem;
+  }
+  .detail__related { margin-top: 4.5rem; padding-top: 2.5rem; }
+  .detail__related .section-title { font-size: 1.7rem; }
+}
+
+@media (hover: none) {
+  .detail__zoom-hint { opacity: 1; transform: none; }
+}

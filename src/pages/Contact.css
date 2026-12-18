@@ -92,3 +92,11 @@
 @media (max-width: 900px) {
   .contact__grid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 560px) {
+  .contact__section { padding-block: 4.5rem; }
+  .contact__field input,
+  .contact__field textarea { min-height: 44px; font-size: 1rem; }
+  .contact__form .btn { width: 100%; min-height: 3rem; }
+  .contact__block p { overflow-wrap: anywhere; }
+}

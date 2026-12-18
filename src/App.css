@@ -11,3 +11,16 @@
   animation: page-fade-in 0.55s var(--ease-out-expo) both;
   will-change: filter, transform;
 }
+
+/* 手机端去掉模糊位移，只保留轻量上浮，降低重绘成本 */
+@media (max-width: 768px) {
+  @keyframes page-fade-in-mobile {
+    from { transform: translateY(8px); }
+    to { transform: translateY(0); }
+  }
+  .page-fade {
+    animation-name: page-fade-in-mobile;
+    animation-duration: 0.35s;
+    will-change: transform;
+  }
+}

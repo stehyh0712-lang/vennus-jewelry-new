@@ -133,6 +133,25 @@ img {
   }
 }
 
+/* 移动端：收紧留白、杜绝横向滚动，并降低滚动揭幕的负担 */
+@media (max-width: 768px) {
+  :root {
+    --section-pad: 4.25rem;
+    --gutter: 1.25rem;
+  }
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .js-reveal-ready .reveal.is-visible {
+    animation-duration: 0.65s;
+    animation-delay: 0ms !important;
+  }
+  .js-reveal-ready .reveal.reveal--visual.is-visible {
+    animation-duration: 0.75s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { CATEGORIES, PRODUCT_TYPES } from '../data/products'
 import { useCart } from '../context/useCart'
@@ -32,17 +32,27 @@ function Navbar() {
     return () => { document.body.style.overflow = '' }
   }, [menuOpen])
 
+  // 路由变化（含浏览器前进/后退）时收起菜单，避免遮挡新页面
+  const lastLocationRef = useRef(`${location.pathname}${location.search}`)
+  useEffect(() => {
+    const key = `${location.pathname}${location.search}`
+    if (key === lastLocationRef.current) return undefined
+    lastLocationRef.current = key
+    const timer = window.setTimeout(() => setMenuOpen(false), 0)
+    return () => window.clearTimeout(timer)
+  }, [location.pathname, location.search])
+
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <header className={`navbar ${scrolled ? 'is-scrolled' : ''} ${lightTop ? 'navbar--light-top' : ''}`}>
+    <header className={`navbar ${scrolled ? 'is-scrolled' : ''} ${lightTop ? 'navbar--light-top' : ''} ${menuOpen ? 'navbar--menu-open' : ''}`}>
       <div className="navbar__inner container">
         <Link className="navbar__brand" to="/" onClick={closeMenu} aria-label="Vennus Jewelry home">
           <span className="navbar__brand-name">Vennus</span>
           <span className="navbar__brand-sub">J E W E L R Y</span>
         </Link>
 
-        <nav className={`navbar__links ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
+        <nav id="site-menu" className={`navbar__links ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
           {NAV_LINKS.map((link) =>
             link.dropdown ? (
               <div className="navbar__shop" key={link.label}>
@@ -117,6 +127,7 @@ function Navbar() {
             type="button"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
+            aria-controls="site-menu"
             onClick={() => setMenuOpen((v) => !v)}
           >
             <span />

@@ -204,7 +204,7 @@
 @media (max-width: 768px) {
   .hero { min-height: 92svh; }
   .hero__media { inset: 0; transform: none; }
-  .hero__media img { object-position: 68% center; }
+  .hero__media img { object-position: 62% center; }
   .hero__veil {
     background: linear-gradient(
       180deg,
@@ -218,7 +218,15 @@
     padding-block: 8rem 6rem;
     margin-inline: auto;
   }
-  .hero__lead { font-size: 0.92rem; }
-  .hero__actions .btn { flex: 1 1 auto; min-width: 140px; }
+  .hero__lead { font-size: 0.92rem; line-height: 1.7; }
+  .hero__actions .btn { flex: 1 1 auto; min-width: 140px; min-height: 3rem; }
   .hero__scroll { display: none; }
+}
+
+@media (max-width: 400px) {
+  .hero__content { padding-block: 7rem 5rem; }
+  .hero__eyebrow { margin-bottom: 1.2rem; }
+  .hero__title { margin-bottom: 1.2rem; }
+  .hero__lead { margin-bottom: 1.8rem; }
+  .hero__actions { gap: 0.7rem; }
 }

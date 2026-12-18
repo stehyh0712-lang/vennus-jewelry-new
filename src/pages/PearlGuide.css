@@ -95,3 +95,9 @@
 @media (max-width: 640px) {
   .guide__grid { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 480px) {
+  .guide__types-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .guide-card__title { font-size: 1.65rem; }
+  .guide-type h3 { font-size: 1.35rem; }
+}
