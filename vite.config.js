@@ -3,6 +3,8 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // GitHub Pages 项目站点路径；dev/preview 与构建产物保持一致
+  base: '/vennus-jewelry-new/',
   plugins: [react()],
   server: {
     // 强制监听 IPv4 回环地址，避免 Node 把 localhost 解析成 ::1

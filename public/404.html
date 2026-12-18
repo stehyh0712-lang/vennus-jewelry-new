@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting…</title>
+    <script>
+      // GitHub Pages SPA fallback: encode the requested deep path into the query
+      // string and hand control back to the app entry at /vennus-jewelry-new/.
+      var pathSegmentsToKeep = 1 // project-site path: /vennus-jewelry-new/
+      var l = window.location
+      var parts = l.pathname.split('/')
+      var basePath = parts.slice(0, 1 + pathSegmentsToKeep).join('/')
+      var deepPath = parts
+        .slice(1 + pathSegmentsToKeep)
+        .join('/')
+        .replace(/&/g, '~and~')
+      l.replace(
+        l.protocol +
+          '//' +
+          l.hostname +
+          (l.port ? ':' + l.port : '') +
+          basePath +
+          '/?/' +
+          deepPath +
+          (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+          l.hash
+      )
+    </script>
+  </head>
+  <body></body>
+</html>
