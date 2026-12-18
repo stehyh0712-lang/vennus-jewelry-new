@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap');
+@import './styles/tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--pure-white);
+  color: var(--ink-black);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: 300;
+  line-height: 1.7;
+  letter-spacing: var(--tracking-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+}
+
+p { margin: 0; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input {
+  font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--champagne-gold);
+  color: var(--ink-black);
+}
+
+/* 键盘导航的统一可见焦点，保证动画升级不牺牲无障碍 */
+:where(a, button, input, textarea, [role='button']):focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 3px;
+}
+
+.container {
+  width: min(100% - var(--gutter) * 2, var(--container));
+  margin-inline: auto;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--gold-dark);
+}
+
+.section-title {
+  font-size: var(--fs-h2);
+  letter-spacing: -0.01em;
+}
+
+.text-center { text-align: center; }
+
+/* 滚动揭幕：文字柔和上浮消散，视觉块遮幕掀起 + 缩放回正，两种节奏交替避免单调 */
+@keyframes reveal-text {
+  from { opacity: 0; transform: translateY(28px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes reveal-visual {
+  from {
+    opacity: 0;
+    transform: scale(1.055);
+    clip-path: inset(0 0 12% 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.js-reveal-ready .reveal:not(.is-visible) {
+  opacity: 0;
+}
+
+.js-reveal-ready .reveal.is-visible {
+  animation: reveal-text 0.95s var(--ease-out-expo) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+.js-reveal-ready .reveal.reveal--visual.is-visible {
+  animation-name: reveal-visual;
+  animation-duration: 1.15s;
+}
+
+/* 重点大图随滚动轻微放大：scroll-driven 渐进增强，
+   仅桌面 + 无减少动效偏好 + 支持该特性的浏览器生效，不支持时保持静态大图 */
+@keyframes media-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 769px) {
+    @supports (animation-timeline: view()) {
+      .reveal-media {
+        animation: media-drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 90%;
+        transform-origin: center;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js-reveal-ready .reveal:not(.is-visible) { opacity: 1; }
+  .js-reveal-ready .reveal.is-visible { animation: none; opacity: 1; clip-path: none; }
+}

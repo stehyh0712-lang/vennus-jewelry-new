@@ -1,0 +1,77 @@
+.craft {
+  background: var(--ink-black);
+  color: var(--pure-white);
+}
+
+.craft__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(3rem, 8vw, 8rem);
+}
+
+.craft__visual {
+  position: relative;
+  overflow: hidden;
+}
+
+.craft__visual img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.craft__content {
+  max-width: 34rem;
+}
+
+.craft__content .eyebrow { color: var(--champagne-gold); margin-bottom: 1.4rem; }
+
+.craft__title { margin-bottom: 1.6rem; }
+
+.craft__intro {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 2.8rem;
+}
+
+.craft__steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.craft-step {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 1rem;
+  padding-block: 1.6rem;
+  border-top: 1px solid var(--line-dark);
+}
+
+.craft-step:last-child { border-bottom: 1px solid var(--line-dark); }
+
+.craft-step__number {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--champagne-gold);
+  padding-top: 0.2rem;
+}
+
+.craft-step__title {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.craft-step__text {
+  font-size: 0.92rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+@media (max-width: 900px) {
+  .craft__grid { grid-template-columns: 1fr; }
+  .craft__visual { max-width: 32rem; }
+  .craft__content { max-width: none; }
+}

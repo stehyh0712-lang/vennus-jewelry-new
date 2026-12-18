@@ -1,0 +1,97 @@
+.newsletter {
+  background: var(--pure-white);
+  border-top: 1px solid var(--line);
+}
+
+.newsletter__inner {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.newsletter__eyebrow { margin-bottom: 1.2rem; }
+
+.newsletter__title { margin-bottom: 1.4rem; }
+
+.newsletter__lead {
+  color: var(--ink-soft);
+  margin-bottom: 2.5rem;
+}
+
+.newsletter__form {
+  display: flex;
+  max-width: 32rem;
+  margin-inline: auto;
+  border-bottom: 1px solid var(--ink-black);
+}
+
+.newsletter__form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0.9rem 0.4rem;
+  font-size: 0.95rem;
+  color: var(--ink-black);
+}
+
+.newsletter__form input::placeholder {
+  color: var(--ink-muted);
+}
+
+.newsletter__form button {
+  border: 0;
+  background: transparent;
+  padding: 0.9rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  color: var(--gold-dark);
+  transition: color 0.35s var(--ease-smooth), transform 0.4s var(--ease-spring);
+}
+
+.newsletter__form button:hover {
+  color: var(--ink-black);
+  transform: translateX(3px);
+}
+
+.newsletter__form button:active { transform: scale(0.94); }
+
+.newsletter__echo {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  animation: echo-in 0.5s var(--ease-out-expo) both;
+}
+
+@keyframes echo-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.newsletter__echo--success { color: var(--gold-dark); }
+.newsletter__echo--error { color: #a63d2f; }
+
+.newsletter__privacy {
+  margin-top: 1.2rem;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .newsletter__form { flex-direction: column; border-bottom: 0; }
+  .newsletter__form input { border-bottom: 1px solid var(--ink-black); }
+}

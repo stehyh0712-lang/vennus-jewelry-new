@@ -1,0 +1,42 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variables and secrets
+.env
+.env.*
+*.env
+.env.local
+*.pem
+*.key
+id_rsa*
+credentials.json
+service-account*.json
+
+# Local generated / backup assets (not part of the deployed site)
+generated-images/
+output/
+.ai_generated/
+.workbuddy/
+*.miora

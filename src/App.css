@@ -1,0 +1,13 @@
+/* 全局重置已在 index.css 中处理，此文件保留用于 App 级扩展样式。 */
+
+/* 路由切换：不用 opacity 0→1（切页瞬间白色 body 露出会闪白），
+   改为轻微模糊 + 位移收敛；内容板块自身仍有 reveal 错峰入场。 */
+@keyframes page-fade-in {
+  from { filter: blur(6px); transform: translateY(12px) scale(0.996); }
+  to { filter: blur(0); transform: translateY(0) scale(1); }
+}
+
+.page-fade {
+  animation: page-fade-in 0.55s var(--ease-out-expo) both;
+  will-change: filter, transform;
+}

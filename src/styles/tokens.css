@@ -1,0 +1,47 @@
+:root {
+  /* Brand palette */
+  --pearl-ivory: #f7f4ef;
+  --champagne-gold: #d6bd96;
+  --ink-black: #252321;
+  --pure-white: #ffffff;
+
+  /* Derived tones */
+  --gold-light: #e8d9bd;
+  --gold-dark: #b99b6e;
+  --ink-soft: #5c5751;
+  --ink-muted: #8a837a;
+  --line: #e6dfd3;
+  --line-dark: #3a3631;
+  --ivory-warm: #f1ece3;
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', 'Didot', 'Bodoni MT', 'Times New Roman', serif;
+  --font-sans: 'Jost', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --fs-display: clamp(3rem, 7vw, 6.5rem);
+  --fs-h2: clamp(2rem, 4vw, 3.5rem);
+  --fs-h3: clamp(1.4rem, 2.2vw, 1.9rem);
+  --fs-body: 1rem;
+  --fs-small: 0.8125rem;
+  --fs-label: 0.6875rem;
+
+  --tracking-wide: 0.22em;
+  --tracking-mid: 0.12em;
+  --tracking-normal: 0.02em;
+
+  /* Spacing & layout */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 2rem;
+  --space-lg: 4rem;
+  --space-xl: 7rem;
+  --container: 1400px;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+
+  --section-pad: clamp(5rem, 10vw, 10rem);
+  /* 分层缓动：出场 / 弹性 / 对称过渡，替代单一曲线带来的机械感 */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.48, 1);
+  --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+}

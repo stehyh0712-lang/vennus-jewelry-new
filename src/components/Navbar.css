@@ -1,0 +1,419 @@
+.navbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  background: transparent;
+  transition: background 0.5s var(--ease-smooth), box-shadow 0.5s var(--ease-smooth), padding 0.5s var(--ease-smooth);
+  padding-block: 1.6rem;
+}
+
+.navbar.is-scrolled {
+  background: rgba(247, 244, 239, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 var(--line);
+  padding-block: 0.9rem;
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.navbar__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.navbar__brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--pure-white);
+  transition: color 0.5s var(--ease-smooth);
+}
+
+.navbar__brand-sub {
+  margin-top: 0.28rem;
+  font-size: 0.52rem;
+  letter-spacing: 0.42em;
+  color: var(--champagne-gold);
+  padding-left: 0.42em;
+}
+
+.navbar.is-scrolled .navbar__brand-name,
+.navbar.navbar--light-top .navbar__brand-name { color: var(--ink-black); }
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+
+.navbar__link {
+  position: relative;
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  transition: color 0.4s var(--ease-smooth);
+  padding-block: 0.4rem;
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease-out-expo);
+}
+
+.navbar__link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.navbar.is-scrolled .navbar__link,
+.navbar.navbar--light-top .navbar__link {
+  color: var(--ink-black);
+}
+
+.navbar__link.is-active { color: var(--champagne-gold); }
+.navbar__link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.navbar.is-scrolled .navbar__link.is-active,
+.navbar.navbar--light-top .navbar__link.is-active {
+  color: var(--gold-dark);
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.navbar__bag {
+  position: relative;
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pure-white);
+  cursor: pointer;
+  transition: color 0.4s var(--ease-smooth), transform 0.4s var(--ease-spring);
+}
+
+.navbar__bag svg { width: 100%; height: 100%; display: block; }
+.navbar__bag:hover { transform: translateY(-2px); }
+.navbar__bag:active { transform: scale(0.9); }
+
+.navbar.is-scrolled .navbar__bag,
+.navbar.navbar--light-top .navbar__bag { color: var(--ink-black); }
+
+.navbar__bag-count {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--champagne-gold);
+  color: var(--ink-black);
+  font-size: 0.62rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  animation: bag-pop 0.45s var(--ease-spring) both;
+}
+
+@keyframes bag-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__bag-count { animation: none; }
+}
+
+.navbar__cta {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--champagne-gold);
+  color: var(--champagne-gold);
+  transition: background 0.4s var(--ease-smooth), color 0.4s var(--ease-smooth),
+    transform 0.4s var(--ease-spring);
+}
+
+.navbar__cta:hover {
+  background: var(--champagne-gold);
+  color: var(--ink-black);
+}
+
+.navbar__cta:active { transform: scale(0.95); }
+
+.navbar.is-scrolled .navbar__cta,
+.navbar.navbar--light-top .navbar__cta { color: var(--gold-dark); border-color: var(--gold-dark); }
+.navbar.is-scrolled .navbar__cta:hover,
+.navbar.navbar--light-top .navbar__cta:hover { background: var(--gold-dark); color: var(--ink-black); }
+
+/* Shop 下拉：4 个珍珠大类 × 4 个品类 */
+.navbar__shop {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.navbar__shop-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.navbar__caret {
+  font-size: 0.7rem;
+  line-height: 1;
+  transform: translateY(-2px);
+  transition: transform 0.5s var(--ease-spring);
+}
+
+.navbar__shop:hover .navbar__caret { transform: translateY(0) rotate(180deg); }
+
+.navbar__dropdown {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding-top: 0.9rem;
+  transform: translateX(-50%) translateY(10px) scale(0.98);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.38s var(--ease-out-expo),
+    transform 0.48s var(--ease-out-expo), visibility 0.38s;
+  transform-origin: top center;
+  z-index: 120;
+}
+
+.navbar__shop:hover .navbar__dropdown,
+.navbar__shop:focus-within .navbar__dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.navbar__dropdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(8.5rem, 1fr));
+  gap: 2.2rem;
+  width: max-content;
+  max-width: 88vw;
+  padding: 2rem 2.2rem;
+  background: var(--pearl-ivory);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px rgba(37, 35, 33, 0.14);
+}
+
+.navbar__dropdown-col {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.45s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
+}
+
+.navbar__shop:hover .navbar__dropdown-col,
+.navbar__shop:focus-within .navbar__dropdown-col {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.navbar__dropdown-col:nth-child(1) { transition-delay: 0.04s; }
+.navbar__dropdown-col:nth-child(2) { transition-delay: 0.09s; }
+.navbar__dropdown-col:nth-child(3) { transition-delay: 0.14s; }
+.navbar__dropdown-col:nth-child(4) { transition-delay: 0.19s; }
+
+.navbar__dropdown-head {
+  display: block;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--ink-black);
+  white-space: nowrap;
+  transition: color 0.3s var(--ease-smooth), transform 0.4s var(--ease-out-expo);
+}
+
+.navbar__dropdown-head:hover {
+  color: var(--gold-dark);
+  transform: translateX(3px);
+}
+
+.navbar__dropdown-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+/* 列内逐项级联揭幕，与列的错峰叠加成流动的展开感 */
+.navbar__dropdown-list li {
+  opacity: 0;
+  transform: translateY(9px);
+  transition: opacity 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+}
+
+.navbar__shop:hover .navbar__dropdown-list li,
+.navbar__shop:focus-within .navbar__dropdown-list li {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.navbar__dropdown-list li:nth-child(1) { transition-delay: 0.12s; }
+.navbar__dropdown-list li:nth-child(2) { transition-delay: 0.17s; }
+.navbar__dropdown-list li:nth-child(3) { transition-delay: 0.22s; }
+.navbar__dropdown-list li:nth-child(4) { transition-delay: 0.27s; }
+
+.navbar__dropdown-list a {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-black);
+  white-space: nowrap;
+  transition: color 0.3s var(--ease-smooth), transform 0.35s var(--ease-out-expo);
+}
+
+.navbar__dropdown-list a:hover {
+  color: var(--gold-dark);
+  transform: translateX(4px);
+}
+
+.navbar__mobile-cta { display: none; }
+
+.navbar__toggle {
+  display: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+
+.navbar__toggle span {
+  position: absolute;
+  left: 3px;
+  width: 24px;
+  height: 1px;
+  background: var(--pure-white);
+  transition: transform 0.45s var(--ease-spring), top 0.45s var(--ease-out-expo),
+    background 0.4s var(--ease-smooth);
+}
+
+.navbar__toggle span:first-child { top: 11px; }
+.navbar__toggle span:last-child { top: 19px; }
+
+.navbar.is-scrolled .navbar__toggle span,
+.navbar.navbar--light-top .navbar__toggle span { background: var(--ink-black); }
+
+.navbar__toggle.is-open span:first-child { top: 15px; transform: rotate(45deg); }
+.navbar__toggle.is-open span:last-child { top: 15px; transform: rotate(-45deg); }
+
+@media (max-width: 900px) {
+  .navbar { padding-block: 1.1rem; }
+
+  .navbar__toggle { display: block; }
+
+  .navbar__brand-name { font-size: 1.6rem; }
+
+  .navbar__links {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1.6rem;
+    padding: 6rem 1.5rem 3rem;
+    overflow-y: auto;
+    background: var(--pearl-ivory);
+    transform: translateY(-100%);
+    transition: transform 0.7s var(--ease-out-expo);
+    z-index: -1;
+  }
+
+  .navbar__links.is-open { transform: translateY(0); }
+
+  .navbar__link {
+    color: var(--ink-black);
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* 移动端无 hover：下拉改为静态展开 */
+  .navbar__shop { display: block; }
+  .navbar__caret { display: none; }
+  .navbar__dropdown {
+    position: static;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    padding-top: 0.6rem;
+  }
+  .navbar__dropdown-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.4rem;
+    width: 100%;
+    max-width: none;
+    padding: 1.2rem;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+  }
+  .navbar__dropdown-col,
+  .navbar__dropdown-list li,
+  .navbar__shop:hover .navbar__dropdown-col,
+  .navbar__shop:focus-within .navbar__dropdown-col,
+  .navbar__shop:hover .navbar__dropdown-list li,
+  .navbar__shop:focus-within .navbar__dropdown-list li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .navbar__dropdown-head { font-size: 0.85rem; margin-bottom: 0.6rem; }
+  .navbar__dropdown-list a { font-size: 0.72rem; }
+
+  .navbar__mobile-cta {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.8rem 1.6rem;
+    border: 1px solid var(--champagne-gold);
+    color: var(--gold-dark);
+  }
+
+  .navbar__cta { display: none; }
+  .navbar.is-scrolled .navbar__toggle span,
+  .navbar.navbar--light-top .navbar__toggle span { background: var(--ink-black); }
+}
