@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import { CATEGORIES } from '../data/products'
+import { useStoreCategories } from '../lib/useStore'
 import './Collection.css'
 
 function Collection() {
+  const categories = useStoreCategories()
   return (
     <section className="collection section" id="collection">
       <div className="container">
@@ -16,7 +17,7 @@ function Collection() {
         </div>
 
         <div className="collection__grid">
-          {CATEGORIES.map((item, index) => (
+          {categories.map((item, index) => (
             <article className="collection-card reveal" key={item.slug}>
               <Link to={`/shop?category=${item.slug}`} className="collection-card__link" aria-label={`Explore ${item.name} collection`}>
                 <div className="collection-card__media">

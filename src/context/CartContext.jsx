@@ -40,6 +40,8 @@ export function CartProvider({ children }) {
       return [
         ...prev,
         {
+          // P6：数据库商品 id 用于真实下单；slug 保留用于详情路由与旧购物车兼容。
+          id: product.id || product.slug,
           slug: product.slug,
           name: product.name,
           image: product.image,

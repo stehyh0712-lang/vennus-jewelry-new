@@ -221,11 +221,25 @@
   padding-bottom: 0.2rem;
 }
 
+.detail__sku {
+  margin-top: 1.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
 .detail__disclaimer {
   margin-top: 2rem;
   font-size: 0.72rem;
   font-style: italic;
   color: var(--ink-muted);
+}
+
+.detail-missing > p:not(.eyebrow) {
+  max-width: 34rem;
+  margin-inline: auto;
+  color: var(--ink-soft);
 }
 
 .detail__related {

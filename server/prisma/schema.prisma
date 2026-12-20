@@ -1,0 +1,503 @@
+// Vennus Jewelry — Prisma schema (P1)
+// 金额一律使用整数，单位为最小货币单位（如美分），禁止浮点。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// 商品域
+// ---------------------------------------------------------------------------
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([sortOrder])
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  name          String
+  slug          String          @unique
+  sku           String?         @unique
+  supplierCode  String?         @unique
+  description   String?
+  // P4：保存源 products.js 中的规格/标签/中文原名/原始价格文本，避免迁移时丢失信息
+  attributes    Json?
+  // P6：结构化规格字段。历史数据不补造，均为可空，后台可逐件维护。
+  material      String?
+  size          String?
+  color         String?
+  categoryId    String
+  status        ProductStatus   @default(DRAFT)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  category      Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  images        ProductImage[]
+  prices        ProductPrice[]
+  inventory     Inventory?
+  inventoryAdjustments InventoryAdjustment[]
+  // P6.2：库存流水按商品维度记录，与人工调整历史并存，不覆盖旧数据。
+  stockMovements StockMovement[]
+  orderItems    OrderItem[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  imageUrl  String
+  sortOrder Int      @default(0)
+  altText   String?
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model ProductPrice {
+  id        String   @id @default(cuid())
+  productId String
+  currency  String   @db.VarChar(3)
+  // 整数最小货币单位，例如 USD 366.00 => 36600
+  amount    Int
+  effectiveFrom DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([productId, currency])
+  @@index([currency])
+}
+
+model Inventory {
+  id                String   @id @default(cuid())
+  productId         String   @unique
+  availableQuantity Int      @default(0)
+  reservedQuantity  Int      @default(0)
+  updatedAt         DateTime @updatedAt
+  product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  adjustments       InventoryAdjustment[]
+
+  @@index([availableQuantity])
+}
+
+model InventoryAdjustment {
+  id               String    @id @default(cuid())
+  inventoryId      String
+  productId        String
+  delta            Int
+  previousQuantity Int
+  newQuantity      Int
+  reason           String
+  operatorAdminId  String
+  createdAt        DateTime  @default(now())
+
+  inventory        Inventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  operator         AdminUser @relation(fields: [operatorAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([inventoryId, createdAt])
+  @@index([productId, createdAt])
+  @@index([operatorAdminId])
+}
+
+// P6.2：统一库存流水。订单扣减、取消回补、后台人工维护都会写入一条独立记录。
+// 原有 InventoryAdjustment 历史保留不变，二者并行存在。
+model StockMovement {
+  id               String            @id @default(cuid())
+  productId        String
+  skuSnapshot      String?
+  orderId          String?
+  orderNumber      String?
+  previousQuantity Int
+  delta            Int
+  newQuantity      Int
+  type             StockMovementType
+  reason           String?
+  operatorAdminId  String?
+  createdAt        DateTime          @default(now())
+
+  product          Product           @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  order            Order?            @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  operator         AdminUser?        @relation(fields: [operatorAdminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([orderId])
+  @@index([type, createdAt])
+}
+
+enum StockMovementType {
+  ORDER_DEDUCT
+  ORDER_RESTORE
+  MANUAL_ADJUSTMENT
+}
+
+// ---------------------------------------------------------------------------
+// 客户域
+// ---------------------------------------------------------------------------
+
+model Customer {
+  id        String            @id @default(cuid())
+  email     String            @unique
+  firstName String?
+  lastName  String?
+  phone     String?
+  // P6：管理员内部备注，消费者不可见。
+  notes     String?
+  createdAt DateTime          @default(now())
+  addresses CustomerAddress[]
+  orders    Order[]
+
+  @@index([createdAt])
+}
+
+model CustomerAddress {
+  id           String       @id @default(cuid())
+  customerId   String
+  countryCode  String       @db.VarChar(2)
+  province     String?
+  city         String?
+  postalCode   String?
+  addressLine1 String
+  addressLine2 String?
+  addressType  AddressType  @default(SHIPPING)
+  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([customerId])
+  @@index([countryCode])
+}
+
+enum AddressType {
+  SHIPPING
+  BILLING
+}
+
+// ---------------------------------------------------------------------------
+// 订单域
+// ---------------------------------------------------------------------------
+
+model Order {
+  id                String          @id @default(cuid())
+  orderNumber       String          @unique
+  customerId        String?
+  currency          String          @db.VarChar(3)
+  // 整数最小货币单位
+  subtotal          Int
+  shippingFee       Int             @default(0)
+  // P6：折扣与税费由服务端核算，默认 0；无真实业务规则前不编造数值。
+  discountAmount    Int             @default(0)
+  taxAmount         Int             @default(0)
+  totalAmount       Int
+  // P6：管理员内部备注，消费者接口不下发。
+  notes             String?
+  paymentStatus     PaymentStatus   @default(PENDING)
+  fulfillmentStatus FulfillmentStatus @default(UNFULFILLED)
+  // P6.2：测试单与正式单隔离；公开下单接口永远写 LIVE，只有数据迁移/内部工具可写 TEST。
+  environment       OrderEnvironment @default(LIVE)
+  // P6.2：首次取消时回补库存后写入时间戳，作为幂等标记。
+  inventoryRestoredAt DateTime?
+  // P7：未付款订单的支付期限；到期后由管理员显式执行库存释放，不自动改状态。
+  paymentDueAt      DateTime?
+  // P6：仅返回给下单人的确认凭证，不通过管理端接口下发
+  confirmationToken String?         @unique
+  // P6：下单时的收货信息快照，避免客户资料后续修改影响历史订单
+  shippingEmail       String?
+  shippingPhone       String?
+  shippingFirstName   String?
+  shippingLastName    String?
+  shippingAddressLine1 String?
+  shippingAddressLine2 String?
+  shippingCity        String?
+  shippingProvince    String?
+  shippingPostalCode  String?
+  shippingCountryCode String?       @db.VarChar(2)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  customer          Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  items             OrderItem[]
+  payments          Payment[]
+  stockMovements    StockMovement[]
+  statusEvents      OrderStatusEvent[]
+
+  @@index([customerId])
+  @@index([paymentStatus])
+  @@index([fulfillmentStatus])
+  @@index([environment, createdAt])
+  @@index([paymentDueAt])
+  @@index([createdAt])
+}
+
+enum OrderEnvironment {
+  TEST
+  LIVE
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum FulfillmentStatus {
+  UNFULFILLED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// P6.2：履约状态变更事件，记录操作人、原状态、新状态与时间；只追加不修改。
+model OrderStatusEvent {
+  id              String            @id @default(cuid())
+  orderId         String
+  fromStatus      FulfillmentStatus
+  toStatus        FulfillmentStatus
+  operatorAdminId String?
+  operatorEmail   String?
+  createdAt       DateTime          @default(now())
+
+  order           Order             @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  operator        AdminUser?        @relation(fields: [operatorAdminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([orderId, createdAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                 String  @id @default(cuid())
+  orderId            String
+  productId          String?
+  productNameSnapshot String
+  skuSnapshot        String?
+  // 下单时的单价快照（整数最小货币单位）
+  unitPrice          Int
+  quantity           Int
+  lineTotal          Int
+  order              Order   @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  product            Product? @relation(fields: [productId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+// ---------------------------------------------------------------------------
+// 管理域
+// ---------------------------------------------------------------------------
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         AdminRole @default(STAFF)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sessions     AdminSession[]
+  inventoryAdjustments InventoryAdjustment[]
+  stockMovements       StockMovement[]
+  orderStatusEvents    OrderStatusEvent[]
+  verifiedPayments     Payment[]
+  paymentEvents        PaymentEvent[]
+  auditLogs            AdminAuditLog[]
+
+  @@index([role])
+}
+
+// P6：管理员操作审计日志。敏感写操作（商品/价格/库存/订单/客户/分类）统一留痕，只追加不修改。
+model AdminAuditLog {
+  id             String    @id @default(cuid())
+  adminId        String?
+  adminEmail     String?
+  action         String
+  resourceType   String
+  resourceId     String?
+  summary        String
+  metadata       Json?
+  ip             String?
+  createdAt      DateTime  @default(now())
+
+  admin          AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([createdAt])
+  @@index([adminId, createdAt])
+  @@index([action, createdAt])
+  @@index([resourceType, resourceId])
+}
+
+// P6：登录失败记录，用于基于 IP 的失败次数限制，保留短窗口历史。
+model LoginAttempt {
+  id         String    @id @default(cuid())
+  email      String
+  ip         String
+  succeeded  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([ip, createdAt])
+  @@index([email, createdAt])
+}
+
+model AdminSession {
+  id               String    @id @default(cuid())
+  adminId          String
+  jti              String    @unique
+  refreshTokenHash String
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  admin            AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+enum AdminRole {
+  ADMIN
+  STAFF
+}
+
+// ---------------------------------------------------------------------------
+// 支付域（P7：PayPal Personal Invoice 人工收款管理）
+// 不接入任何 PayPal API / Webhook；所有 invoice / transaction / paidAt 均由管理员
+// 在 PayPal 后台核对后手工录入，系统绝不生成或猜测这些值。
+// ---------------------------------------------------------------------------
+
+model Payment {
+  id                    String                    @id @default(cuid())
+  orderId               String
+  provider              String                    @default("PAYPAL_PERSONAL_INVOICE")
+  providerPaymentId     String?
+  invoiceNumber         String?
+  invoiceUrl            String?                   @unique @db.Text
+  // 订单结算币种；与 Invoice 币种分开保存，禁止混用
+  currency              String                    @db.VarChar(3)
+  invoiceCurrency       String                    @db.VarChar(3)
+  expectedAmount        Int
+  // 跨币种时由管理员手工录入汇率与换算后的应付金额；无可靠换算时禁止关联
+  exchangeRate          String?
+  convertedAmount       Int?
+  receivedAmount        Int?
+  invoiceStatus         InvoiceStatus             @default(NONE)
+  paymentStatus         PaymentStatus             @default(PENDING)
+  verificationStatus    PaymentVerificationStatus @default(UNVERIFIED)
+  paypalTransactionId   String?
+  invoiceCreatedAt      DateTime?
+  invoiceSentAt         DateTime?
+  // 管理员从 PayPal 交易详情抄录的真实到账时间，不由浏览器跳转时间推断
+  paidAt                DateTime?
+  verifiedByAdminId     String?
+  verifiedBy            String?
+  verifiedAt            DateTime?
+  refundStatus          RefundStatus              @default(NONE)
+  refundedAmount        Int                       @default(0)
+  refundTransactionId   String?
+  refundedAt            DateTime?
+  internalNote          String?                   @db.Text
+  // P8：Stripe Checkout 自动收款。与 P7 人工字段并存，provider 区分通道。
+  stripeSessionId       String?                   @unique
+  stripePaymentIntentId String?                   @unique
+  stripeCheckoutUrl     String?                   @db.Text
+  stripeMode            String?                   @db.VarChar(8)
+  stripeEventId         String?
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+
+  order                 Order                     @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  verifiedByAdmin       AdminUser?                @relation(fields: [verifiedByAdminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  events                PaymentEvent[]
+
+  // 历史 providerPaymentId 约束保留，兼容 P1 预留结构
+  @@unique([provider, providerPaymentId])
+  // 同一 Provider 的 Invoice / 交易号只能关联一次，阻止重复确认与一单多关联
+  @@unique([provider, invoiceNumber])
+  @@unique([provider, paypalTransactionId])
+  @@index([orderId])
+  @@index([invoiceStatus])
+  @@index([paymentStatus])
+  @@index([verificationStatus])
+  @@index([currency])
+  @@index([createdAt])
+}
+
+model PaymentEvent {
+  id           String   @id @default(cuid())
+  paymentId    String
+  adminId      String?
+  adminEmail   String?
+  action       String
+  summary      String
+  metadata     Json?
+  createdAt    DateTime @default(now())
+
+  payment      Payment   @relation(fields: [paymentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  admin        AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([paymentId, createdAt])
+  @@index([action, createdAt])
+}
+
+enum InvoiceStatus {
+  NONE
+  CREATED
+  SENT
+  PAID
+  CANCELLED
+}
+
+enum PaymentVerificationStatus {
+  UNVERIFIED
+  VERIFIED
+  MISMATCH
+}
+
+enum RefundStatus {
+  NONE
+  REQUESTED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// P8：Stripe Webhook 事件幂等记录；P7 的 PayPal 人工通道不写入此表。
+model PaymentWebhookEvent {
+  id               String        @id @default(cuid())
+  provider         String
+  eventId          String
+  processedAt      DateTime?
+  processingStatus WebhookStatus @default(PENDING)
+  payload          Json?
+  error            String?       @db.Text
+  createdAt        DateTime      @default(now())
+
+  @@unique([provider, eventId])
+  @@index([processingStatus])
+}
+
+enum WebhookStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}

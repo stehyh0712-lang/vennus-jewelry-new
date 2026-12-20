@@ -125,10 +125,10 @@ function CartDrawer() {
               <strong>{formatPrice(subtotal)}</strong>
             </div>
             <p className="cart-drawer__note">
-              Shopping bag is a demonstration — no checkout is processed.
+              Prices are confirmed from our collection when you place the order.
             </p>
-            <Link className="btn btn--solid cart-drawer__checkout" to="/contact" onClick={closeCart}>
-              Enquire about your selection
+            <Link className="btn btn--solid cart-drawer__checkout" to="/checkout" onClick={closeCart}>
+              Continue to checkout
             </Link>
           </div>
         )}

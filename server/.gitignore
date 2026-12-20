@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+
+# 环境变量：任何 .env 变体都不得入库
+.env
+.env.*
+!.env.example
+
+# Prisma 本地生成物
+prisma/*.db
+prisma/*.db-journal

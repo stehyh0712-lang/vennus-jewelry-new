@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
-import { CATEGORIES, PRODUCT_TYPES } from '../data/products'
+import { PRODUCT_TYPES } from '../data/products'
 import { useCart } from '../context/useCart'
+import { useStoreCategories } from '../lib/useStore'
 import './Navbar.css'
 
 const NAV_LINKS = [
@@ -17,6 +18,7 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const { count, openCart } = useCart()
+  const categories = useStoreCategories()
   // 首页 Hero 是深色背景配白字；其余页面顶部是浅色背景，需深色字才清晰
   const lightTop = location.pathname !== '/'
 
@@ -65,7 +67,7 @@ function Navbar() {
                 </NavLink>
                 <div className="navbar__dropdown" role="group" aria-label="Shop by pearl type and piece">
                   <div className="navbar__dropdown-grid">
-                    {CATEGORIES.map((category) => (
+                    {categories.map((category) => (
                       <div className="navbar__dropdown-col" key={category.slug}>
                         <Link
                           className="navbar__dropdown-head"

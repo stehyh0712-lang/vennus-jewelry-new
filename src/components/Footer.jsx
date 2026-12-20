@@ -10,6 +10,7 @@ const SHOP_LINKS = [
 const HELP_LINKS = [
   { label: 'Pearl Guide', to: '/pearl-guide' },
   { label: 'Care & Maintenance', to: '/pearl-guide' },
+  { label: 'Track Your Order', to: '/order-lookup' },
   { label: 'Shipping & Returns', to: '/contact' },
   { label: 'Contact Us', to: '/contact' },
 ]

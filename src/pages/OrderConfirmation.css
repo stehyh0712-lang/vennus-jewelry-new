@@ -1,0 +1,89 @@
+.confirmation__panel {
+  max-width: 780px;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 4rem);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.confirmation__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.confirmation__head h2 {
+  margin-top: 0.5rem;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.confirmation__status {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  color: var(--gold-dark);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.confirmation__note,
+.confirmation__ship {
+  margin-block: 1.5rem;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+.confirmation__panel .checkout__lines { margin-top: 2rem; }
+
+.confirmation__panel .btn { margin-top: 2rem; }
+
+.confirmation__payment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+}
+
+.confirmation__payment strong {
+  display: block;
+  margin-top: 0.4rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.confirmation__invoice {
+  margin-top: 1.75rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.confirmation__invoice p { margin-block: 0.5rem; }
+
+.confirmation__muted {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.confirmation__invoice .btn { margin-top: 1rem; }
+
+.confirmation__actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.confirmation__actions .btn { margin-top: 2rem; }
+
+@media (max-width: 640px) {
+  .confirmation__panel { padding: 1.5rem; }
+  .confirmation__payment { grid-template-columns: 1fr; }
+}

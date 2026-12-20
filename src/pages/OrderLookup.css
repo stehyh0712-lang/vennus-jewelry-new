@@ -1,0 +1,25 @@
+.lookup__form {
+  max-width: 560px;
+  margin: 0 auto 2rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.lookup__form .checkout__heading {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.lookup__form .btn {
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.lookup__result {
+  margin-top: 2.5rem;
+}
+
+.lookup__result .btn--outline {
+  display: inline-block;
+}

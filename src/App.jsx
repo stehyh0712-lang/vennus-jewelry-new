@@ -11,7 +11,11 @@ import ProductDetail from './pages/ProductDetail'
 import OurStory from './pages/OurStory'
 import PearlGuide from './pages/PearlGuide'
 import Contact from './pages/Contact'
+import Checkout from './pages/Checkout'
+import OrderConfirmation from './pages/OrderConfirmation'
+import OrderLookup from './pages/OrderLookup'
 import NotFound from './pages/NotFound'
+import AdminApp from './admin/AdminApp'
 import './App.css'
 
 function AnimatedRoutes() {
@@ -26,23 +30,39 @@ function AnimatedRoutes() {
         <Route path="/our-story" element={<OurStory />} />
         <Route path="/pearl-guide" element={<PearlGuide />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-confirmation" element={<OrderConfirmation />} />
+        <Route path="/order-lookup" element={<OrderLookup />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </main>
   )
 }
 
+function ConsumerApp() {
+  return (
+    <CartProvider>
+      <ScrollToTop />
+      <RevealObserver />
+      <Navbar />
+      <AnimatedRoutes />
+      <Footer />
+      <CartDrawer />
+    </CartProvider>
+  )
+}
+
+function Root() {
+  const location = useLocation()
+  // Admin console is visually and structurally isolated from the public site.
+  if (location.pathname.startsWith('/admin')) return <AdminApp />
+  return <ConsumerApp />
+}
+
 function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <CartProvider>
-        <ScrollToTop />
-        <RevealObserver />
-        <Navbar />
-        <AnimatedRoutes />
-        <Footer />
-        <CartDrawer />
-      </CartProvider>
+      <Root />
     </BrowserRouter>
   )
 }

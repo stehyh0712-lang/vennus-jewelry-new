@@ -26,6 +26,7 @@ dist-ssr
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
 *.env
 .env.local
 *.pem
@@ -40,3 +41,17 @@ output/
 .ai_generated/
 .workbuddy/
 *.miora
+
+# P11.6: temporary verification artifacts and local database backups
+.tmp-build/
+server/backups/
+*.dump
+*.bak.p11
+health-ctrl-verify.spec.ts
+tools/stripe-cli/stripe.exe
+tools/stripe-cli/stripe.zip
+
+# P11.7: privacy - internal verification screenshots and backend operational reports
+docs/p6*/
+docs/p7*/
+server/docs/
