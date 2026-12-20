@@ -28,6 +28,10 @@ jobs:
       - run: npm run build
         env:
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          # GitHub Pages 项目站点：资源走子路径；无 NestJS 后端，商品走 static fallback。
+          # 这两项仅作用于 Pages 构建，Render 同源部署不读取此 workflow。
+          VITE_BASE_PATH: /vennus-jewelry-new/
+          VITE_USE_LOCAL_PRODUCTS: '1'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
