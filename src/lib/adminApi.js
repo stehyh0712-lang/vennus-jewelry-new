@@ -89,7 +89,7 @@ export async function apiFetch(path, options = {}) {
 }
 
 /** 下载文件（带管理员认证）：CSV 导出使用，避免明文 GET 链接越权。 */
-async function downloadFile(path, filename) {
+async function downloadFile(path, filename, retry = true) {
   const requestHeaders = new Headers()
   requestHeaders.set(ADMIN_CLIENT_HEADER, ADMIN_CLIENT_VALUE)
   if (accessToken) requestHeaders.set('Authorization', `Bearer ${accessToken}`)
@@ -97,9 +97,10 @@ async function downloadFile(path, filename) {
     headers: requestHeaders,
     credentials: 'include',
   })
-  if (response.status === 401) {
+  // 与 apiFetch 保持一致：刷新后最多重试一次，避免刷新失效时递归循环。
+  if (response.status === 401 && retry) {
     await refreshAccessToken()
-    return downloadFile(path, filename)
+    return downloadFile(path, filename, false)
   }
   if (!response.ok) throw new AdminApiError(await readError(response), response.status)
   const blob = await response.blob()

@@ -107,6 +107,12 @@ function toProduct(row) {
   }
 }
 
+function parseLocalPriceCents(value) {
+  if (typeof value !== 'string') return null
+  const match = value.replace(/,/g, '').match(/\d+(?:\.\d+)?/)
+  return match ? Math.round(Number(match[0]) * 100) : null
+}
+
 function toLocalProduct(product) {
   return {
     id: product.slug,
@@ -123,7 +129,8 @@ function toLocalProduct(product) {
     image: product.image || '',
     gallery: product.gallery?.length ? product.gallery : product.image ? [product.image] : [],
     price: product.price || '—',
-    priceCents: null,
+    // 静态回退也提供分值，避免价格排序在本地/Pages 环境退化为原顺序。
+    priceCents: parseLocalPriceCents(product.price),
     status: 'ACTIVE',
     inventory: null,
   }
