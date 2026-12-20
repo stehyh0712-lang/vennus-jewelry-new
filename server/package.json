@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "nest build",
+    "clean:build-cache": "node ../tools/clean-build-cache.mjs",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main.js",

@@ -25,6 +25,7 @@ import { PrismaService } from '../common/prisma.service'
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe'
 import { CurrentAdmin, AdminPayload } from '../auth/decorators/current-admin.decorator'
 import { AuditService } from '../audit/audit.service'
+import { assertLocalUploadsAllowed } from '../common/upload-policy'
 import { z } from 'zod'
 
 const priceSchema = z.object({
@@ -487,6 +488,8 @@ export class AdminProductsController {
     @UploadedFile() file: UploadedImage,
     @CurrentAdmin() admin?: AdminPayload,
   ) {
+    // P13.5-A：必须在任何文件写入 / 数据库写入之前拒绝生产环境的本地上传。
+    assertLocalUploadsAllowed()
     this.ensureDb()
     if (!file?.buffer) throw new BadRequestException('Missing image file')
 

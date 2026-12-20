@@ -27,6 +27,10 @@ const base = z.object({
   JWT_ACCESS_TTL: z.string().min(1).default('15m'),
   JWT_REFRESH_TTL: z.string().min(1).default('7d'),
   CORS_ORIGINS: corsSchema.default('http://localhost:5173'),
+  // Render 自动注入的外部主机名；生产环境同源判定的首选依据，无需手工填写。
+  RENDER_EXTERNAL_HOSTNAME: z.string().optional(),
+  // 本地文件系统上传开关：生产环境另有硬性拒绝逻辑，不能靠此开关放行。
+  LOCAL_UPLOADS_ENABLED: z.enum(['true', 'false']).default('false'),
   PAYPAL_CLIENT_ID: z.string().optional(),
   PAYPAL_CLIENT_SECRET: z.string().optional(),
   PAYPAL_WEBHOOK_ID: z.string().optional(),
@@ -72,12 +76,35 @@ export function validateEnv(raw: Record<string, unknown> = process.env): Env {
     }
   }
 
-  const corsOrigins = env.CORS_ORIGINS.split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
+  // 白名单统一序列化：去掉尾斜杠、统一大小写、剔除非法协议，避免配置漂移导致意外匹配失败。
+  const corsOrigins = [
+    ...new Set(
+      env.CORS_ORIGINS.split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((value) => {
+          try {
+            const url = new URL(value)
+            if (url.protocol !== 'http:' && url.protocol !== 'https:') return ''
+            return url.origin
+          } catch {
+            return ''
+          }
+        })
+        .filter(Boolean),
+    ),
+  ]
 
   if (isProd && corsOrigins.includes('http://localhost:5173') && corsOrigins.length === 1) {
     throw new Error('生产环境 CORS_ORIGINS 不能只包含 localhost')
+  }
+
+  if (
+    isProd &&
+    !env.RENDER_EXTERNAL_HOSTNAME &&
+    !corsOrigins.some((origin) => !/localhost|127\.0\.0\.1/.test(origin))
+  ) {
+    throw new Error('生产环境必须注入 RENDER_EXTERNAL_HOSTNAME 或配置非本机 CORS_ORIGINS')
   }
 
   return { ...env, corsOrigins }

@@ -7,13 +7,10 @@
  */
 import { CATEGORIES, PRODUCTS } from '../data/products'
 
-// 本地开发时让 API 主机跟随页面主机名，避免 127.0.0.1 → localhost 的跨站请求
-// 导致 HttpOnly SameSite=Strict 后台刷新 cookie 不被发送。
-const DEFAULT_API_BASE =
-  typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
-    ? 'http://127.0.0.1:3000/api'
-    : 'http://localhost:3000/api'
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/$/, '')
+// P13.3：正式同源部署默认走相对路径 /api（React 与 NestJS 由同一 Render Web Service 提供）。
+// 仅在显式设置 VITE_API_BASE_URL 时才覆盖（例如 GitHub Pages 独立预览环境）。
+// 不再默认指向 localhost / 127.0.0.1，避免线上 bundle 固定写死本地地址。
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const USE_LOCAL = ['1', 'true', 'yes'].includes(
   String(import.meta.env.VITE_USE_LOCAL_PRODUCTS || '').toLowerCase(),
 )
@@ -26,8 +23,9 @@ const isExcludedSourceProduct = (product) =>
     [product.name, product.slug, product.description, ...(product.details || [])].join(' '),
   )
 
-// 本地图片资源表：数据库存相对路径，构建时映射为 Vite 处理后的真实 URL
-const imageModules = import.meta.glob('/src/assets/images/**/*.{webp,png,jpg,jpeg,avif}', {
+// P13.5-A：商品静态图全部来自 products.js 的 WebP 引用；
+// 后台上传图走 /api/uploads/...，不依赖此表。收窄为 WebP 可避免把未使用的 PNG 打进产物。
+const imageModules = import.meta.glob('/src/assets/images/**/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -39,6 +37,15 @@ const imageByPath = new Map(
   ]),
 )
 
+const missingImageWarnings = new Set()
+
+function warnMissingImage(path) {
+  if (missingImageWarnings.has(path)) return
+  missingImageWarnings.add(path)
+  // 每个缺失路径只告警一次：图片缺失必须可见，不能被静默折叠成空白。
+  console.warn(`[storeApi] 未找到商品图片资源：${path}`)
+}
+
 export function resolveImageUrl(path) {
   if (!path) return ''
   if (/^(https?:|data:)/.test(path)) return path
@@ -46,7 +53,9 @@ export function resolveImageUrl(path) {
   const clean = path.replace(/^\.?\/?(?:src\/)?assets\/images\//, '').replace(/\?.*$/, '')
   if (imageByPath.has(clean)) return imageByPath.get(clean)
   const match = [...imageByPath.keys()].find((key) => key.endsWith(`/${clean}`))
-  return match ? imageByPath.get(match) : ''
+  if (match) return imageByPath.get(match)
+  warnMissingImage(path)
+  return ''
 }
 
 const CATEGORY_PRESENTATION = new Map(CATEGORIES.map((category) => [category.slug, category]))

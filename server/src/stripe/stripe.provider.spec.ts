@@ -40,13 +40,13 @@ describe('StripeProvider return URLs', () => {
     expect(url.searchParams.get('cancelled')).toBe('1')
   })
 
-  it('falls back to first CORS origin with basename when not configured', () => {
+  it('falls back to first CORS origin with same-origin root path when not configured', () => {
     const provider = makeProvider({
-      corsOrigins: ['https://stehyh0712-lang.github.io', 'http://localhost:5173'],
+      corsOrigins: ['https://vennus.example.onrender.com', 'http://localhost:5173'],
     })
     const url = new URL(provider.successUrl('tok_fallback'))
-    expect(url.origin).toBe('https://stehyh0712-lang.github.io')
-    expect(url.pathname).toBe('/vennus-jewelry-new/order-confirmation')
+    expect(url.origin).toBe('https://vennus.example.onrender.com')
+    expect(url.pathname).toBe('/order-confirmation')
     expect(url.searchParams.get('token')).toBe('tok_fallback')
   })
 

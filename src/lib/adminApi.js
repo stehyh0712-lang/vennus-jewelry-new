@@ -1,9 +1,6 @@
-// 与消费者 API 保持一致：本地页面用 127.0.0.1 访问时，refresh cookie 才能随请求发送。
-const DEFAULT_API_BASE =
-  typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
-    ? 'http://127.0.0.1:3000/api'
-    : 'http://localhost:3000/api'
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).replace(/\/$/, '')
+// P13.3：与消费者 API 保持一致，同源部署默认 /api。
+// refresh token 仍在 HttpOnly Cookie 中，所有管理员请求继续 credentials: 'include'。
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const ADMIN_CLIENT_HEADER = 'X-Admin-Client'
 const ADMIN_CLIENT_VALUE = 'vennus-admin'
 

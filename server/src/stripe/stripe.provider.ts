@@ -61,10 +61,13 @@ export class StripeProvider {
     return url.toString()
   }
 
+  // P13.3：默认回跳改为同源根路径，不再写死 GitHub Pages 项目子路径。
+  // 正式域名尚未创建，这里只保留相对路径；绝对地址由 STRIPE_SUCCESS_URL /
+  // STRIPE_CANCEL_URL 或 CORS_ORIGINS[0] 在运行时提供，不虚构生产域名。
   successUrl(token: string): string {
     return this.returnUrl(
       this.config.get<string>('STRIPE_SUCCESS_URL'),
-      '/vennus-jewelry-new/order-confirmation',
+      '/order-confirmation',
       token,
     )
   }
@@ -72,7 +75,7 @@ export class StripeProvider {
   cancelUrl(token: string): string {
     return this.returnUrl(
       this.config.get<string>('STRIPE_CANCEL_URL'),
-      '/vennus-jewelry-new/order-confirmation',
+      '/order-confirmation',
       token,
       { cancelled: '1' },
     )
